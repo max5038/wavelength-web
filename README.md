@@ -70,6 +70,7 @@ npm run reset-password -- <username> [new-password]
 | Variable | Default | Purpose |
 |---|---|---|
 | `PORT` | `3000` | HTTP port |
+| `IPV6_FIRST` | – | `1` keeps the system's IPv6-first lookups (by default the server prefers IPv4, which avoids stalls on patchy IPv6) |
 | `DATA_DIR` | `./data` | Where the account and library database (`db.json`) is stored |
 | `SIGNUP_MODE` | `invite` | `open`, `invite` or `closed` (see above) |
 | `TRUST_PROXY` | loopback only | Set to `1` behind a reverse proxy, so secure cookies and login rate limits see real client IPs |

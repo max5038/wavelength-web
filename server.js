@@ -1,4 +1,9 @@
 import fs from 'node:fs';
+import dns from 'node:dns';
+// Prefer IPv4: on home connections with patchy IPv6 (some sites stall or fail over IPv6), podcast feeds,
+// artwork and YouTube were slow or failed. It also keeps YouTube's IP-bound stream URLs on one address.
+// Set IPV6_FIRST=1 to keep the system default.
+if (process.env.IPV6_FIRST !== '1') dns.setDefaultResultOrder('ipv4first');
 // Wavelength — a self-hosted music player.
 //  · Metadata (search, albums, artists, playlists, radio, lyrics) comes from YouTube Music via youtubei.js,
 //    de-duplicated so each song appears once (lib/yt.js → dedupeSongs).
