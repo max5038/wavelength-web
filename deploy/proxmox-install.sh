@@ -206,9 +206,14 @@ ingress:
   - hostname: $DOMAIN
     service: http://localhost:3000
   - service: http_status:404
+protocol: http2
 CFG
 cloudflared tunnel route dns --overwrite-dns wavelength "$DOMAIN" 2>&1 | sed 's/^/    /'
 if [ ! -f /etc/systemd/system/cloudflared.service ]; then cloudflared --config /etc/cloudflared/config.yml service install >/dev/null 2>&1; fi
+# Cloudflare's service file gives the first connection only 15 s, which slower links miss: allow 2 minutes
+mkdir -p /etc/systemd/system/cloudflared.service.d
+printf '[Service]\nTimeoutStartSec=120\n' > /etc/systemd/system/cloudflared.service.d/timeout.conf
+systemctl daemon-reload
 systemctl enable -q cloudflared && systemctl restart cloudflared
 ok "Tunnel $TID is connected"
 printf '\n\033[1;32m✔ Wavelength is live at https://%s\033[0m  (give the DNS a minute the first time)\n' "$DOMAIN"
