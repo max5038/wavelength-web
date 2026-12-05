@@ -1,6 +1,6 @@
 {
   "name": "wavelength",
-  "version": "3.6.4",
+  "version": "3.6.5",
   "description": "Self-hosted music and podcast server: YouTube Music catalog, podcasts via RSS, Liquid Glass UI, audio-only streaming, user accounts",
   "main": "server.js",
   "scripts": {
