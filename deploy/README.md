@@ -22,7 +22,7 @@ Run it with `WL_DOMAIN=later` (or just press Enter when it asks for the address)
 running at `http://CONTAINER-IP:3000` on your home network. When your domain shows **Active** on Cloudflare,
 connect it with one command on the Proxmox host:
 ```bash
-pct exec CTID -- wavelength-tunnel music.yourdomain.com
+pct exec CTID -- /usr/local/bin/wavelength-tunnel music.yourdomain.com
 ```
 (It shows the Cloudflare link, then sets up the tunnel and the DNS record. Run it again any time to change the address.)
 
@@ -31,8 +31,8 @@ pct exec CTID -- wavelength-tunnel music.yourdomain.com
 |---|---|
 | Open | `https://music.yourdomain.com` (also `http://CONTAINER-IP:3000` at home) |
 | Invite people | avatar menu → **Invite** (sign-ups are invite-only) |
-| Connect / change the domain | `pct exec CTID -- wavelength-tunnel music.yourdomain.com` |
-| Update | `pct exec CTID -- wavelength-update` |
+| Connect / change the domain | `pct exec CTID -- /usr/local/bin/wavelength-tunnel music.yourdomain.com` |
+| Update | `pct exec CTID -- /usr/local/bin/wavelength-update` |
 | Logs | `pct exec CTID -- journalctl -u wavelength -f` |
 | Audio check | `pct exec CTID -- bash -c 'cd /opt/wavelength && npm run doctor'` |
 | Data (accounts, libraries) | `/var/lib/wavelength` in the container: include the container in your Proxmox backups |

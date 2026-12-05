@@ -8,7 +8,7 @@
 #    bash -c "$(curl -fsSL https://raw.githubusercontent.com/max5038/wavelength-web/main/deploy/proxmox-install.sh)"
 #
 #  No domain yet? Use WL_DOMAIN=later (or press Enter at the question) and connect it afterwards with
-#    pct exec CTID -- wavelength-tunnel music.example.com
+#    pct exec CTID -- /usr/local/bin/wavelength-tunnel music.example.com
 #  Optional: WL_CTID, WL_STORAGE, WL_BRIDGE pick the container ID / disk storage / bridge;
 #  WL_DEFAULTS=1 uses the defaults for anything not given. Anything left out is asked for.
 #  (The admin password is always asked for, so it doesn't end up in your shell history.)
@@ -234,13 +234,13 @@ if [ -n "$DOMAIN" ]; then
 else
   printf '\n\033[1;32m✔ Wavelength is running on your home network at http://%s:3000\033[0m\n' "$IP"
   echo "    When your domain is active on Cloudflare, connect it with:"
-  echo "      pct exec $CTID -- wavelength-tunnel music.yourdomain.com"
+  echo "      pct exec $CTID -- /usr/local/bin/wavelength-tunnel music.yourdomain.com"
 fi
 cat <<DONE
     Sign in as "$ADMIN". Invite others from your avatar menu → Invite.
 
     Container $CTID ("wavelength") starts with the host.
-    Update later:   pct exec $CTID -- wavelength-update
+    Update later:   pct exec $CTID -- /usr/local/bin/wavelength-update
     Logs:           pct exec $CTID -- journalctl -u wavelength -f
     Check audio:    pct exec $CTID -- bash -c 'cd /opt/wavelength && npm run doctor'
 DONE
