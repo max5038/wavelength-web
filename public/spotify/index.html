@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <title>Wavelength</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%233be477'/%3E%3Cpath d='M6 17c3-6 5-6 7 0s4 6 7 0 4-6 6 0' stroke='%23000' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/spotify/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- LEFT SIDEBAR -->
+    <nav id="sidebar">
+      <div class="card nav-card">
+        <a class="nav-link" data-route="home" href="#/home"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>Home</span></a>
+        <a class="nav-link" data-route="search" href="#/search"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg><span>Search</span></a>
+      </div>
+      <div class="card lib-card">
+        <div class="lib-head">
+          <a class="nav-link lib-title" href="#/library"><svg viewBox="0 0 24 24"><path d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 5h-3v5.5a2.5 2.5 0 01-5 0 2.5 2.5 0 012.5-2.5c.57 0 1.08.19 1.5.51V5h4v2zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6z"/></svg><span>Your Library</span></a>
+          <button class="icon-btn" id="new-playlist" title="Create playlist"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></button>
+        </div>
+        <div class="chips" id="lib-filters">
+          <button class="chip" data-f="playlist">Playlists</button>
+          <button class="chip" data-f="album">Albums</button>
+          <button class="chip" data-f="artist">Artists</button>
+        </div>
+        <div id="lib-list" class="lib-list"></div>
+      </div>
+    </nav>
+
+    <!-- MAIN -->
+    <main id="main" class="card">
+      <header id="topbar">
+        <div class="hist">
+          <button class="round-btn" id="back" title="Go back"><svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button>
+          <button class="round-btn" id="fwd" title="Go forward"><svg viewBox="0 0 24 24"><path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg></button>
+        </div>
+        <div class="search-wrap" id="search-wrap">
+          <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          <input id="search-input" type="search" placeholder="What do you want to play?" autocomplete="off" spellcheck="false" />
+          <div id="suggest" class="suggest hidden"></div>
+        </div>
+        <div class="topbar-title" id="topbar-title"></div>
+        <button class="account-btn" id="account" title="Account">?</button>
+      </header>
+      <div id="view" class="view"></div>
+    </main>
+
+    <!-- RIGHT: NOW PLAYING -->
+    <aside id="nowplaying" class="card">
+      <div class="np-head">
+        <span id="np-context">Now playing</span>
+        <button class="icon-btn" id="np-close" title="Collapse"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+      </div>
+      <div class="np-scroll">
+        <div class="np-art"><img id="np-art" alt="" referrerpolicy="no-referrer"><div class="np-art-empty"><svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1014 17V7h4V3h-6z"/></svg></div></div>
+        <div class="np-meta">
+          <div>
+            <div class="np-title" id="np-title">Nothing playing</div>
+            <div class="np-artist" id="np-artist"></div>
+          </div>
+          <button class="icon-btn like-btn" id="np-like" title="Save to Liked Songs"></button>
+        </div>
+        <div class="np-section">
+          <div class="np-section-head"><span>Next in queue</span><a href="#/queue">Open queue</a></div>
+          <div id="np-next"></div>
+        </div>
+        <div class="np-section" id="np-lyrics-card">
+          <div class="np-section-head"><span>Lyrics</span><a href="#/lyrics">Show all</a></div>
+          <div id="np-lyrics" class="np-lyrics muted">—</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- PLAYER BAR -->
+    <footer id="player">
+      <div class="pl-left">
+        <img id="pl-thumb" class="pl-thumb" alt="" />
+        <div class="pl-text">
+          <div id="pl-title" class="pl-title"></div>
+          <div id="pl-artist" class="pl-artist"></div>
+        </div>
+        <button class="icon-btn like-btn" id="pl-like" title="Save to Liked Songs"></button>
+      </div>
+      <div class="pl-center">
+        <div class="pl-controls">
+          <button class="icon-btn" id="shuffle" title="Shuffle"><svg viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg></button>
+          <button class="icon-btn" id="prev" title="Previous"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></button>
+          <button class="play-btn" id="play" title="Play"><svg viewBox="0 0 24 24"><path id="play-icon" d="M8 5v14l11-7z"/></svg></button>
+          <button class="icon-btn" id="next" title="Next"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+          <button class="icon-btn" id="repeat" title="Repeat"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg><span class="one">1</span></button>
+        </div>
+        <div class="pl-progress">
+          <span id="t-cur">0:00</span>
+          <div class="bar" id="seek"><div class="fill" id="seek-fill"></div><div class="knob" id="seek-knob"></div></div>
+          <span id="t-dur">0:00</span>
+        </div>
+      </div>
+      <div class="pl-right">
+        <button class="icon-btn" id="btn-np" title="Now playing view"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 16H5V5h9v14zm5 0h-3V5h3v14z"/></svg></button>
+        <a class="icon-btn" id="btn-lyrics" href="#/lyrics" title="Lyrics"><svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg></a>
+        <a class="icon-btn" id="btn-queue" href="#/queue" title="Queue"><svg viewBox="0 0 24 24"><path d="M15 6H3v2h12V6zm0 4H3v2h12v-2zM3 16h8v-2H3v2zM17 6v8.18c-.31-.11-.65-.18-1-.18-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3V8h3V6h-5z"/></svg></a>
+        <button class="icon-btn" id="mute" title="Mute"><svg viewBox="0 0 24 24"><path id="vol-icon" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0014 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></button>
+        <div class="bar vol" id="vol"><div class="fill" id="vol-fill"></div><div class="knob" id="vol-knob"></div></div>
+      </div>
+    </footer>
+
+    <!-- MOBILE NAV -->
+    <nav id="mobile-nav">
+      <a href="#/home" data-route="home"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</a>
+      <a href="#/search" data-route="search"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>Search</a>
+      <a href="#/library" data-route="library"><svg viewBox="0 0 24 24"><path d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 5h-3v5.5a2.5 2.5 0 01-5 0 2.5 2.5 0 012.5-2.5c.57 0 1.08.19 1.5.51V5h4v2zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6z"/></svg>Library</a>
+    </nav>
+  </div>
+
+  <div id="ctx" class="ctx hidden"></div>
+  <div id="toast" class="toast"></div>
+  <div id="modal" class="modal hidden"></div>
+
+  <audio id="audio" preload="metadata"></audio>
+  <script src="/spotify/app.js" type="module"></script>
+</body>
+</html>

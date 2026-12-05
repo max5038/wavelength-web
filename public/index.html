@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Wavelength" />
+  <title>Wavelength</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312a196'/%3E%3Cpath d='M6 17c3-6 5-6 7 0s4 6 7 0 4-6 6 0' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+  <script>try { const t = localStorage.getItem('wl:theme'); if (t && t !== '"auto"') document.documentElement.dataset.theme = JSON.parse(t); const a = JSON.parse(localStorage.getItem('wl:accent') || '"miku"'); if (a !== 'red') document.documentElement.dataset.accent = a; } catch {}</script>
+</head>
+<body class="no-track paused">
+  <div id="ambient" aria-hidden="true"></div>
+
+  <!-- iPad / desktop sidebar -->
+  <aside id="sidebar" class="glass">
+    <a class="sb-search" href="#/search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      <span>Search</span>
+    </a>
+    <nav class="sb-nav">
+      <a data-route="home" href="#/home"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.3 2.7 11a1 1 0 0 0 1.3 1.5l.9-.8V19a2 2 0 0 0 2 2h3.1v-5.2c0-.6.4-1 1-1h2c.6 0 1 .4 1 1V21H17a2 2 0 0 0 2-2v-7.3l.9.8A1 1 0 0 0 21.3 11z"/></svg>Home</a>
+      <a data-route="podcasts" href="#/podcasts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10.5" r="2.4"/><path d="M12 13.5V21"/><path d="M7.8 15a5.8 5.8 0 1 1 8.4 0M5.2 17.6a9.4 9.4 0 1 1 13.6 0"/></svg>Podcasts</a>
+    </nav>
+    <div class="sb-label">Library</div>
+    <nav class="sb-nav">
+      <a data-route="library/playlists" href="#/library/playlists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h11M4 11h11M4 16h6"/><path d="M19 5v10.5"/><circle cx="16.5" cy="16.5" r="2.5" fill="currentColor" stroke="none"/></svg>Playlists</a>
+      <a data-route="library/artists" href="#/library/artists"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 13.5a3.2 3.2 0 0 0 3.2-3.2V5.2a3.2 3.2 0 0 0-6.4 0v5.1a3.2 3.2 0 0 0 3.2 3.2z"/><path d="M6.5 10.5a5.5 5.5 0 0 0 11 0M12 16v4M9 20.5h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Artists</a>
+      <a data-route="library/albums" href="#/library/albums"><svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm6 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 3a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>Albums</a>
+      <a data-route="liked" href="#/liked"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17l-5.7 3.1 1.2-6.3-4.6-4.4 6.3-.8z"/></svg>Favorite Songs</a>
+    </nav>
+    <div class="sb-label">Playlists <span><button class="sb-add" data-act="import" title="Import a Playlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg></button><button class="sb-add" data-act="newplaylist" title="New Playlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></span></div>
+    <div id="sb-playlists" class="sb-playlists"></div>
+    <button class="sb-account" data-act="account"><span class="avatar">?</span><span id="sb-account-name"></span></button>
+  </aside>
+
+  <main id="view" tabindex="-1"></main>
+
+  <!-- mini player: floats above the tab bar on iPhone, centred at the bottom on desktop -->
+  <div id="mini" class="glass">
+    <img id="mini-art" alt="" referrerpolicy="no-referrer" />
+    <div class="mini-text"><div id="mini-title" class="mini-title"></div><div id="mini-artist" class="mini-artist"></div></div>
+    <div class="mini-ctl">
+      <button class="mc mc-prev" data-ctl="prev" aria-label="Previous"></button>
+      <button class="mc mc-play" data-ctl="play" aria-label="Play"></button>
+      <button class="mc mc-next" data-ctl="next" aria-label="Next"></button>
+    </div>
+    <div class="mini-extra">
+      <button class="mc" data-ctl="like" aria-label="Favorite"></button>
+      <button class="mc" data-ctl="lyrics" aria-label="Lyrics"></button>
+      <button class="mc" data-ctl="queue" aria-label="Playing Next"></button>
+    </div>
+    <div class="mini-progress"><i id="mini-fill"></i></div>
+  </div>
+
+  <!-- iPhone tab bar -->
+  <div id="tabbar">
+    <nav id="tabs" class="glass">
+      <span class="tab-blob"></span>
+      <a data-tab="home" href="#/home"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.3 2.7 11a1 1 0 0 0 1.3 1.5l.9-.8V19a2 2 0 0 0 2 2h3.1v-5.2c0-.6.4-1 1-1h2c.6 0 1 .4 1 1V21H17a2 2 0 0 0 2-2v-7.3l.9.8A1 1 0 0 0 21.3 11z"/></svg><span>Home</span></a>
+      <a data-tab="podcasts" href="#/podcasts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10.5" r="2.4"/><path d="M12 13.5V21"/><path d="M7.8 15a5.8 5.8 0 1 1 8.4 0M5.2 17.6a9.4 9.4 0 1 1 13.6 0"/></svg><span>Podcasts</span></a>
+      <a data-tab="favorites" href="#/liked"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17l-5.7 3.1 1.2-6.3-4.6-4.4 6.3-.8z"/></svg><span>Favorites</span></a>
+      <a data-tab="library" href="#/library"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.5 3h9a2 2 0 0 1 2 1.8h-13A2 2 0 0 1 7.5 3z"/><path fill-rule="evenodd" d="M5.5 6.5h13A2.5 2.5 0 0 1 21 9v9.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5V9a2.5 2.5 0 0 1 2.5-2.5zm8.3 2.8-3.4.8a.8.8 0 0 0-.6.8v4.6a1.9 1.9 0 1 0 1.2 1.8v-4.4l2.4-.6v2.7a1.9 1.9 0 1 0 1.2 1.8V10a.8.8 0 0 0-.8-.7z"/></svg><span>Library</span></a>
+    </nav>
+    <a id="tab-search" class="glass" href="#/search" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></a>
+  </div>
+
+  <!-- full-screen Now Playing -->
+  <section id="np" data-mode="art" aria-hidden="true">
+    <div class="np-bg"><div id="np-bg" class="np-bg-img"></div><div id="np-bg2" class="np-bg-img two"></div><div class="np-bg-shade"></div></div>
+    <div class="np-grab np-drag"><button id="np-close" aria-label="Close"></button></div>
+    <div class="np-body">
+      <div class="np-player">
+        <div class="np-compact np-drag">
+          <img id="np-thumb" alt="" referrerpolicy="no-referrer" />
+          <div class="np-ctext"><div id="np-ctitle"></div><div id="np-cartist"></div></div>
+          <button class="np-round" data-ctl="like" aria-label="Favorite"></button>
+          <button class="np-round" data-ctl="more" aria-label="More"></button>
+        </div>
+        <div class="np-art np-drag"><img id="np-art" alt="" referrerpolicy="no-referrer" /></div>
+        <div class="np-meta">
+          <div class="np-text"><div id="np-title" class="np-title"></div><div id="np-artist" class="np-artist"></div></div>
+          <button class="np-round" data-ctl="like" aria-label="Favorite"></button>
+          <button class="np-round" data-ctl="more" aria-label="More"></button>
+        </div>
+        <div class="np-scrub">
+          <div class="slider" id="seek"><div class="fill" id="seek-fill"></div></div>
+          <div class="np-times"><span id="t-cur">0:00</span><span id="t-left">-0:00</span></div>
+        </div>
+        <div class="np-ctl">
+          <button class="nc" data-ctl="prev" aria-label="Previous"></button>
+          <button class="nc nc-play" data-ctl="play" aria-label="Play"></button>
+          <button class="nc" data-ctl="next" aria-label="Next"></button>
+        </div>
+        <div class="np-vol">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h3l4.5-4v14L7 15H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z"/></svg>
+          <div class="slider" id="vol"><div class="fill" id="vol-fill"></div></div>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9h3l4.5-4v14L6 15H3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z"/><path d="M14.5 8.5a5 5 0 0 1 0 7M17.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <div class="np-bottom">
+          <button class="nb" data-npmode="lyrics" aria-label="Lyrics"></button>
+          <button class="nb nb-speed" data-ctl="speed" aria-label="Playback speed">1×</button>
+          <button class="nb" data-npmode="queue" aria-label="Playing Next"></button>
+        </div>
+      </div>
+      <div class="np-panel">
+        <div id="np-lyrics" class="np-lyrics"></div>
+        <div id="np-queue" class="np-queue"></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="ctx" class="ctx glass hidden"></div>
+  <div id="toast" class="toast glass"></div>
+  <div id="modal" class="modal hidden"></div>
+  <audio id="audio" preload="metadata"></audio>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

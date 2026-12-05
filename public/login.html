@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <title>Sign In · Wavelength</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%233be477'/%3E%3Cpath d='M6 17c3-6 5-6 7 0s4 6 7 0 4-6 6 0' stroke='%23000' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --accent: #12a196; --bg: #f2f2f7; --card: rgba(255,255,255,.7); --text: #000; --sub: rgba(60,60,67,.62); --sep: rgba(60,60,67,.18); --field: #fff; color-scheme: light; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #000; --card: rgba(28,28,30,.6); --text: #fff; --sub: rgba(235,235,245,.6); --sep: rgba(84,84,88,.6); --field: #1c1c1e; color-scheme: dark; } }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; display: grid; place-items: center; min-height: 100dvh; padding: 32px 18px; letter-spacing: -.01em; overflow-x: hidden; }
+    body::before { content: ''; position: fixed; inset: -20%; z-index: -1; filter: blur(90px); opacity: .35; background: radial-gradient(35% 30% at 25% 20%, #39c5bb, transparent 70%), radial-gradient(30% 30% at 80% 75%, #e12885, transparent 70%), radial-gradient(25% 25% at 70% 15%, #39c5bb, transparent 70%); }
+    .card { width: min(400px, 100%); display: flex; flex-direction: column; align-items: center; padding: 36px 24px 28px; border-radius: 30px; background: var(--card); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); box-shadow: 0 20px 60px rgba(0,0,0,.12), inset 0 0 0 .5px rgba(255,255,255,.4); }
+    .logo { width: 76px; height: 76px; margin-bottom: 18px; border-radius: 18px; box-shadow: 0 10px 30px rgba(57,197,187,.4); }
+    h1 { font-size: 28px; letter-spacing: -.03em; margin: 0 0 6px; text-align: center; font-weight: 800; }
+    .sub { color: var(--sub); margin: 0 0 22px; text-align: center; line-height: 1.45; font-size: 15px; }
+    .sub[hidden] { display: none; }
+    form { width: 100%; margin-top: 16px; }
+    .group { background: var(--field); border-radius: 14px; overflow: hidden; margin-bottom: 8px; }
+    .f { position: relative; }
+    .f + .f { border-top: .5px solid var(--sep); }
+    .f[hidden] { display: none; }
+    label { position: absolute; left: 16px; top: 8px; font-size: 12px; color: var(--sub); font-weight: 500; }
+    input { width: 100%; height: 56px; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-size: 17px; padding: 20px 16px 4px; }
+    .hint { font-size: 12.5px; color: var(--sub); margin: 0 6px 10px; }
+    .hint[hidden] { display: none; }
+    button[type=submit] { width: 100%; height: 52px; margin-top: 14px; background: var(--accent); color: #fff; border: 0; border-radius: 14px; font: inherit; font-weight: 600; font-size: 17px; cursor: pointer; transition: transform .35s cubic-bezier(.34,1.45,.64,1), opacity .2s; }
+    button[type=submit]:active { transform: scale(.96); }
+    button[type=submit]:disabled { opacity: .55; }
+    .err { width: 100%; background: rgba(255,59,48,.12); color: #ff3b30; border-radius: 12px; padding: 11px 14px; font-size: 14px; margin-bottom: 4px; }
+    .err[hidden] { display: none; }
+    hr { width: 100%; border: 0; border-top: .5px solid var(--sep); margin: 22px 0 16px; }
+    hr[hidden] { display: none; }
+    .switch { color: var(--sub); font-size: 15px; text-align: center; }
+    .switch[hidden] { display: none; }
+    .switch a { color: var(--accent); font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#39c5bb"/><stop offset="1" stop-color="#12a196"/></linearGradient></defs><rect width="32" height="32" rx="7.5" fill="url(#lg)"/><path d="M6 17c3-6 5-6 7 0s4 6 7 0 4-6 6 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+    <h1 id="title">Sign In</h1>
+    <p class="sub" id="sub" hidden></p>
+    <div class="err" id="err" role="alert" hidden></div>
+    <form id="form" novalidate>
+      <div class="group">
+      <div class="f">
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required />
+      </div>
+      <div class="f">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required />
+      </div>
+      <div class="f" id="confirm-wrap" hidden>
+        <label for="confirm">Confirm password</label>
+        <input id="confirm" name="confirm" type="password" autocomplete="new-password" />
+      </div>
+      </div>
+      <div class="hint" id="user-hint" hidden>Username: 3–32 letters, numbers, . _ -</div>
+      <div class="hint" id="pw-hint" hidden>Password: at least 8 characters</div>
+      <button type="submit" id="submit">Sign In</button>
+    </form>
+    <hr id="sep" hidden />
+    <div class="switch" id="switch" hidden></div>
+  </main>
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const params = new URLSearchParams(location.search);
+    const invite = params.get('invite');
+    let mode = 'login', status = { signup: 'invite', needsSetup: false };
+
+    function setMode(m) {
+      mode = m;
+      const reg = m !== 'login';
+      $('#title').textContent = m === 'setup' ? 'Set Up Wavelength' : reg ? 'Create Account' : 'Sign In';
+      $('#sub').hidden = !(m === 'setup' || (reg && invite));
+      $('#sub').textContent = m === 'setup' ? 'Create the first account. It will be the admin account for this server.' : 'You’ve been invited. Pick a username and password.';
+      $('#submit').textContent = m === 'setup' ? 'Create Admin Account' : reg ? 'Create Account' : 'Sign In';
+      $('#confirm-wrap').hidden = !reg;
+      $('#user-hint').hidden = $('#pw-hint').hidden = !reg;
+      $('#password').autocomplete = reg ? 'new-password' : 'current-password';
+      const canRegister = status.signup === 'open' || (status.signup === 'invite' && invite);
+      const sw = $('#switch');
+      sw.hidden = $('#sep').hidden = m === 'setup' || (!reg && !canRegister);
+      sw.innerHTML = reg ? 'Already have an account? <a id="to">Sign In</a>' : 'New here? <a id="to">Create Account</a>';
+      const to = $('#to'); if (to) to.onclick = () => setMode(reg ? 'login' : 'register');
+      $('#err').hidden = true;
+      $('#username').focus();
+    }
+    function showErr(msg) { const e = $('#err'); e.textContent = msg; e.hidden = false; }
+
+    fetch('/api/auth/status').then((r) => r.json()).then((s) => {
+      status = s;
+      if (s.user) return location.replace('/');
+      setMode(s.needsSetup ? 'setup' : invite && s.signup !== 'closed' ? 'register' : 'login');
+    }).catch(() => setMode('login'));
+
+    $('#form').onsubmit = async (e) => {
+      e.preventDefault();
+      const username = $('#username').value.trim(), password = $('#password').value;
+      if (!username || !password) return showErr('Enter your username and password.');
+      if (mode !== 'login' && password !== $('#confirm').value) return showErr('The passwords don’t match.');
+      $('#submit').disabled = true;
+      try {
+        const r = await fetch(mode === 'login' ? '/api/auth/login' : '/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'wavelength' },
+          body: JSON.stringify({ username, password, invite }),
+        });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || 'Something went wrong.');
+        location.replace('/');
+      } catch (err) { showErr(err.message); }
+      finally { $('#submit').disabled = false; }
+    };
+  </script>
+</body>
+</html>

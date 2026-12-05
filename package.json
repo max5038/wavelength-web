@@ -1,0 +1,21 @@
+{
+  "name": "wavelength",
+  "version": "3.6.2",
+  "description": "Self-hosted music and podcast server: YouTube Music catalog, podcasts via RSS, Liquid Glass UI, audio-only streaming, user accounts",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "mock": "MOCK=1 node server.js",
+    "reset-password": "node scripts/reset-password.js",
+    "doctor": "node scripts/doctor.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "fast-xml-parser": "^5.12.1",
+    "youtubei.js": "^18.3.0"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}

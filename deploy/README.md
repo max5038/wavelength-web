@@ -1,0 +1,28 @@
+# Deploy Wavelength on Proxmox with your own domain
+
+One script, run on the Proxmox host, sets up everything:
+a Debian container (LXC) → Node.js + yt-dlp + Wavelength as a service → your admin account →
+a **Cloudflare Tunnel** to `https://music.yourdomain.com` (free HTTPS, no router port forwarding).
+
+## Before you start
+**Your domain's DNS is on Cloudflare** (the free plan is fine). That's all you need.
+
+## Run it (one command)
+Proxmox web UI → your node → **>_ Shell**, paste this with your address and username filled in:
+```bash
+export WL_DOMAIN=music.example.com WL_ADMIN=yourname WL_DEFAULTS=1; bash -c "$(curl -fsSL https://raw.githubusercontent.com/max5038/wavelength-web/main/deploy/proxmox-install.sh)"
+```
+It asks for your admin password (twice), creates the container with the defaults (next free ID, `local-lvm` or
+your first container storage, bridge `vmbr0`) and partway through shows a **Cloudflare link**: open it, sign in, pick
+your domain, and it finishes by itself. Leave out `WL_DEFAULTS=1` to choose the container ID, storage and bridge, or
+set them directly with `WL_CTID=…`, `WL_STORAGE=…`, `WL_BRIDGE=…`.
+
+## Afterwards
+| | |
+|---|---|
+| Open | `https://music.yourdomain.com` (also `http://CONTAINER-IP:3000` at home) |
+| Invite people | avatar menu → **Invite** (sign-ups are invite-only) |
+| Update | `pct exec CTID -- wavelength-update` |
+| Logs | `pct exec CTID -- journalctl -u wavelength -f` |
+| Audio check | `pct exec CTID -- bash -c 'cd /opt/wavelength && npm run doctor'` |
+| Data (accounts, libraries) | `/var/lib/wavelength` in the container: include the container in your Proxmox backups |

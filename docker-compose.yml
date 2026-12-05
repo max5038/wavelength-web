@@ -1,0 +1,14 @@
+services:
+  wavelength:
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/data            # accounts + libraries live here — back this folder up
+    environment:
+      - SIGNUP_MODE=invite      # open | invite | closed
+      - YT_REGION=US
+      - YT_LANG=en
+      # - TRUST_PROXY=1         # uncomment when running behind Caddy / nginx / Cloudflare
+      # - COOKIE_SECURE=1       # uncomment when the site is served over HTTPS
+    restart: unless-stopped
