@@ -69,7 +69,9 @@ BRIDGE="${WL_BRIDGE:-}"; [ -n "$BRIDGE" ] || [ -n "${WL_DEFAULTS:-}" ] || read -
 # ---------------------------------------------------------------- container
 c_step "Downloading the Debian container template"
 pveam update >/dev/null || true
-TEMPLATE=$(pveam available --section system | awk '{print $2}' | grep -E '^debian-1[2-9]-standard' | sort -V | tail -1)
+# only templates for this machine's processor (the list also has ARM builds, which can't run on a PC)
+ARCH=$(dpkg --print-architecture)
+TEMPLATE=$(pveam available --section system | awk '{print $2}' | grep -E "^debian-1[2-9]-standard_.*_${ARCH}\\." | sort -V | tail -1)
 [ -n "$TEMPLATE" ] || die "No Debian template found (pveam available)."
 TPL_STORE=$(pvesm status -content vztmpl | awk 'NR>1 && $3=="active" {print $1; exit}')
 [ -n "$TPL_STORE" ] || die "No storage on this host accepts container templates (enable 'Container template' on 'local')."
