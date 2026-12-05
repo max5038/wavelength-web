@@ -7,6 +7,8 @@
 #    export WL_DOMAIN=music.example.com WL_ADMIN=yourname WL_DEFAULTS=1; \
 #    bash -c "$(curl -fsSL https://raw.githubusercontent.com/max5038/wavelength-web/main/deploy/proxmox-install.sh)"
 #
+#  No domain yet? Use WL_DOMAIN=later (or press Enter at the question) and connect it afterwards with
+#    pct exec CTID -- wavelength-tunnel music.example.com
 #  Optional: WL_CTID, WL_STORAGE, WL_BRIDGE pick the container ID / disk storage / bridge;
 #  WL_DEFAULTS=1 uses the defaults for anything not given. Anything left out is asked for.
 #  (The admin password is always asked for, so it doesn't end up in your shell history.)
@@ -30,10 +32,13 @@ command -v pct >/dev/null && command -v pveam >/dev/null || die "This isn't a Pr
 
 # ---------------------------------------------------------------- questions
 c_step "A few questions"
-DOMAIN="${WL_DOMAIN:-}"
-while [[ ! "$DOMAIN" =~ ^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$ ]]; do
-  read -rp "    Address for Wavelength (e.g. music.example.com): " DOMAIN
+DOMAIN_RE='^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$'
+DOMAIN="${WL_DOMAIN-ask}"
+[ "$DOMAIN" = later ] || [ "$DOMAIN" = none ] && DOMAIN=""
+while [ -n "$DOMAIN" ] && [[ ! "$DOMAIN" =~ $DOMAIN_RE ]]; do
+  read -rp "    Address for Wavelength (e.g. music.example.com), or press Enter to add it later: " DOMAIN
 done
+[ -n "$DOMAIN" ] || c_ok "No domain for now: Wavelength will run on your home network, and you can connect a domain later"
 TOKEN="${WL_GITHUB_TOKEN:-}"
 if [ -z "$TOKEN" ] && ! curl -fsS -o /dev/null "https://api.github.com/repos/$REPO"; then
   # only a private repo needs a token
@@ -76,7 +81,7 @@ pct create "$CTID" "$TPL_STORE:vztmpl/$TEMPLATE" \
   --hostname wavelength --cores 2 --memory 1024 --swap 512 \
   --rootfs "$STORAGE:8" --net0 "name=eth0,bridge=$BRIDGE,ip=dhcp" \
   --unprivileged 1 --features nesting=1 --onboot 1 --ostype debian \
-  --description "Wavelength music server — https://$DOMAIN" >/dev/null
+  --description "Wavelength music server${DOMAIN:+ — https://$DOMAIN}" >/dev/null
 pct start "$CTID"
 for _ in $(seq 1 60); do pct exec "$CTID" -- getent hosts deb.debian.org >/dev/null 2>&1 && break; sleep 2; done
 pct exec "$CTID" -- getent hosts deb.debian.org >/dev/null 2>&1 || die "Container $CTID has no internet (check bridge $BRIDGE / DHCP)."
@@ -169,6 +174,16 @@ if [ "$CODE" = 200 ]; then ok "Admin account \"$ADMIN\" created"
 else echo "    Couldn't create the account ($CODE): $(cat /tmp/reg.json)"; echo "    (If one already exists, sign in with it.)"; fi
 rm -f /tmp/reg.json
 
+cat > /usr/local/bin/wavelength-tunnel <<'TUN'
+#!/usr/bin/env bash
+# Connect Wavelength to your domain with a Cloudflare Tunnel:  wavelength-tunnel music.example.com
+# (the domain's DNS must be on Cloudflare and active). Safe to run again, e.g. to change the address.
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+step() { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
+ok()   { printf '\033[1;32m    %s\033[0m\n' "$*"; }
+DOMAIN="${1:-}"
+[[ "$DOMAIN" =~ ^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$ ]] || { echo "Usage: wavelength-tunnel music.example.com"; exit 1; }
 step "Connecting the Cloudflare Tunnel for https://$DOMAIN"
 if ! command -v cloudflared >/dev/null; then
   curl -fsSL -o /tmp/cloudflared.deb "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-$(dpkg --print-architecture).deb"
@@ -194,6 +209,10 @@ cloudflared tunnel route dns --overwrite-dns wavelength "$DOMAIN" 2>&1 | sed 's/
 if [ ! -f /etc/systemd/system/cloudflared.service ]; then cloudflared --config /etc/cloudflared/config.yml service install >/dev/null 2>&1; fi
 systemctl enable -q cloudflared && systemctl restart cloudflared
 ok "Tunnel $TID is connected"
+printf '\n\033[1;32m✔ Wavelength is live at https://%s\033[0m  (give the DNS a minute the first time)\n' "$DOMAIN"
+TUN
+chmod +x /usr/local/bin/wavelength-tunnel
+if [ -n "$DOMAIN" ]; then /usr/local/bin/wavelength-tunnel "$DOMAIN"; fi
 INSIDE
 pct push "$CTID" "$SECRETS" /root/wl-secrets --perms 600
 pct push "$CTID" "$SETUP" /root/wl-setup.sh --perms 700
@@ -202,10 +221,16 @@ pct exec "$CTID" -- bash /root/wl-setup.sh
 pct exec "$CTID" -- rm -f /root/wl-setup.sh
 
 IP=$(pct exec "$CTID" -- hostname -I | awk '{print $1}')
-printf '\n\033[1;32m✔ Wavelength is live at https://%s\033[0m  (give the DNS a minute the first time)\n' "$DOMAIN"
+if [ -n "$DOMAIN" ]; then
+  printf '\n\033[1;32m✔ Wavelength is live at https://%s\033[0m  (give the DNS a minute the first time)\n' "$DOMAIN"
+  echo "    On your home network it's also at http://$IP:3000"
+else
+  printf '\n\033[1;32m✔ Wavelength is running on your home network at http://%s:3000\033[0m\n' "$IP"
+  echo "    When your domain is active on Cloudflare, connect it with:"
+  echo "      pct exec $CTID -- wavelength-tunnel music.yourdomain.com"
+fi
 cat <<DONE
     Sign in as "$ADMIN". Invite others from your avatar menu → Invite.
-    On your home network it's also at http://$IP:3000
 
     Container $CTID ("wavelength") starts with the host.
     Update later:   pct exec $CTID -- wavelength-update
