@@ -954,14 +954,15 @@ function renderAccount() {
 $('#account').onclick = (e) => {
   e.stopPropagation();
   const r = $('#account').getBoundingClientRect();
-  const items = [
+  const items = ME.local ? [] : [ // the PC app has no accounts
     { label: `Signed in as ${ME.username}`, icon: I.user, fn: () => {} },
     '-',
     { label: 'Change password', icon: I.edit, fn: changePassword },
   ];
-  if (ME.admin) items.push({ label: 'Invite someone', icon: I.plus, fn: createInvite }, { label: 'Manage users', icon: I.user, fn: manageUsers });
-  items.push('-', { label: 'Switch to Liquid Glass look', icon: I.disc, fn: () => switchUI('glass') });
-  items.push('-', { label: 'Log out', icon: I.link, fn: logout });
+  if (ME.admin && !ME.local) items.push({ label: 'Invite someone', icon: I.plus, fn: createInvite }, { label: 'Manage users', icon: I.user, fn: manageUsers });
+  if (items.length) items.push('-');
+  items.push({ label: 'Switch to Liquid Glass look', icon: I.disc, fn: () => switchUI('glass') });
+  if (!ME.local) items.push('-', { label: 'Log out', icon: I.link, fn: logout });
   showMenu({ clientX: r.right - 230, clientY: r.bottom + 8 }, items);
 };
 async function logout() {

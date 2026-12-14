@@ -1456,16 +1456,16 @@ function renderAccount() {
 function openAccountMenu(e) {
   if (!ME) return;
   const r = (e.target.closest?.('[data-act=account]') || document.body).getBoundingClientRect();
-  const items = [
+  const items = ME.local ? [] : [ // the PC app has no accounts
     { label: `Signed in as ${ME.username}`, icon: I.user, fn: () => {} },
     '-',
     { label: 'Change Password', icon: I.edit, fn: changePassword },
   ];
-  if (ME.admin) items.push({ label: 'Invite Someone', icon: I.plus, fn: createInvite }, { label: 'Manage Users', icon: I.user, fn: manageUsers });
+  if (ME.admin && !ME.local) items.push({ label: 'Invite Someone', icon: I.plus, fn: createInvite }, { label: 'Manage Users', icon: I.user, fn: manageUsers });
   items.push({ label: `Color: ${ACCENTS[lib.settings?.accent || DEFAULT_ACCENT]}`, icon: I.palette, fn: cycleAccent });
   items.push({ label: `Appearance: ${{ auto: 'Automatic', light: 'Light', dark: 'Dark' }[store.load('theme', 'auto')]}`, icon: I.moon, fn: cycleTheme });
   items.push({ label: 'Switch to Classic look', icon: I.layout, fn: () => switchUI('classic') });
-  items.push('-', { label: 'Sign Out', icon: I.logout, fn: logout });
+  if (!ME.local) items.push('-', { label: 'Sign Out', icon: I.logout, fn: logout });
   showMenu({ clientX: Math.max(8, r.right - 260), clientY: r.bottom + 8 > innerHeight - 100 ? r.top - 8 - 320 : r.bottom + 8 }, items);
 }
 async function logout() {

@@ -1,0 +1,86 @@
+name: Build PC app
+
+# Builds the Windows app (desktop/) whenever the app or the Wavelength code it runs changes,
+# checks it starts, and publishes it under Releases.
+on:
+  push:
+    branches: [main]
+    paths:
+      - desktop/**
+      - server.js
+      - mock.js
+      - lib/**
+      - public/**
+      - package.json
+      - package-lock.json
+      - .github/workflows/build-desktop.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install the app builder
+        run: npm install --no-audit --no-fund --loglevel=error
+
+      - name: Put the app together
+        run: |
+          node stage.mjs
+          cd app
+          npm ci --omit=dev --no-audit --no-fund --loglevel=error
+
+      - name: Add yt-dlp (backup audio extractor)
+        run: |
+          New-Item -ItemType Directory -Force extra | Out-Null
+          Invoke-WebRequest https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe -OutFile extra/yt-dlp.exe
+          ./extra/yt-dlp.exe --version
+
+      - name: Build the installer
+        run: npx electron-builder --win --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Check it starts
+        run: |
+          $out = "$env:RUNNER_TEMP\smoke.txt"
+          $env:WL_SMOKE = $out
+          $p = Start-Process -FilePath "dist\win-unpacked\Wavelength.exe" -PassThru
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); throw "The app didn't finish starting within 90 s" }
+          $r = Get-Content $out -Raw
+          Write-Host "App says: $r"
+          if ($r -notmatch '"local":true') { throw "The app's built-in server didn't answer as expected" }
+
+      - name: Version
+        id: v
+        run: |
+          $v = (Get-Content app/package.json | ConvertFrom-Json).version
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Publish
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: pc-v${{ steps.v.outputs.version }}-${{ github.run_number }}
+          name: PC app ${{ steps.v.outputs.version }} (build ${{ github.run_number }})
+          body: |
+            **Wavelength for Windows.** Runs entirely on your PC, with no server or sign-in.
+
+            - **Wavelength-Setup-${{ steps.v.outputs.version }}.exe**: installs it, with a Start menu and desktop shortcut.
+            - **Wavelength-Portable-${{ steps.v.outputs.version }}.exe**: runs without installing.
+
+            Windows may say "Windows protected your PC" because the app isn't code-signed: click **More info → Run anyway**.
+          files: |
+            desktop/dist/Wavelength-Setup-*.exe
+            desktop/dist/Wavelength-Portable-*.exe

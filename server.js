@@ -13,7 +13,7 @@ import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { load, db } from './lib/db.js';
-import { sessionMiddleware, requireUser, csrf, authRouter, libraryRouter, adminRouter } from './lib/auth.js';
+import { sessionMiddleware, requireUser, csrf, authRouter, libraryRouter, adminRouter, LOCAL } from './lib/auth.js';
 import { musicRouter } from './lib/yt.js';
 import { streamHandler, resolveStream } from './lib/stream.js';
 import { podcastRouter } from './lib/podcasts.js';
@@ -74,4 +74,9 @@ app.get(/^\/(?!api\/).*/, (req, res) => {
   fs.readFile(pageFor(req), (err, html) => (err ? res.status(500).end() : res.type('html').end(html)));
 });
 
-app.listen(PORT, () => console.log(`Wavelength running on http://localhost:${PORT} ${MOCK ? '(mock data)' : ''}`));
+// The PC app (no sign-in) must only ever be reachable from this computer.
+const HOST = LOCAL ? '127.0.0.1' : process.env.HOST || undefined;
+const server = app.listen(PORT, HOST, () => {
+  console.log(`Wavelength running on http://localhost:${server.address().port} ${MOCK ? '(mock data)' : ''}`);
+  process.emit('wavelength:listening', server.address().port);
+});

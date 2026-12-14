@@ -1,2 +1,6 @@
 node_modules
 data
+desktop/app
+desktop/dist
+desktop/extra
+desktop/node_modules

@@ -222,3 +222,7 @@ public/spotify/         the Classic (Spotify-style) look: index.html, style.css,
 public/app.js           UI, player, queue, library sync
 public/style.css        styles
 ```
+
+## Windows app (no server)
+
+`desktop/` packages Wavelength as a Windows app: the whole server runs inside the app in local mode (`WL_LOCAL=1`: one user, no sign-in, only reachable from that PC) and shows the UI in its own window. Your library is kept in `%APPDATA%\Wavelength\data`. GitHub Actions builds an installer and a portable `.exe` on every change and publishes them under **Releases** (`pc-v…`).
