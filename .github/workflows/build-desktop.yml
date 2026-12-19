@@ -63,11 +63,72 @@ jobs:
           Write-Host "App says: $r"
           if ($r -notmatch '"local":true') { throw "The app's built-in server didn't answer as expected" }
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            desktop/dist/Wavelength-Setup-*.exe
+            desktop/dist/Wavelength-Portable-*.exe
+
+  linux:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Packaging tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libarchive-tools xvfb
+
+      - name: Install the app builder
+        run: npm install --no-audit --no-fund --loglevel=error
+
+      - name: Put the app together
+        run: |
+          node stage.mjs
+          cd app && npm ci --omit=dev --no-audit --no-fund --loglevel=error
+
+      - name: Add yt-dlp (backup audio extractor)
+        run: |
+          mkdir -p extra
+          curl -fsSL -o extra/yt-dlp https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux
+          chmod +x extra/yt-dlp && ./extra/yt-dlp --version
+
+      - name: Build the AppImage and the Arch (pacman) package
+        run: npx electron-builder --linux --publish never
+
+      - name: Check it starts
+        run: |
+          WL_SMOKE=$RUNNER_TEMP/smoke.txt timeout 90 xvfb-run -a dist/linux-unpacked/wavelength --no-sandbox || true
+          echo "App says: $(cat $RUNNER_TEMP/smoke.txt)"
+          grep -q '"local":true' $RUNNER_TEMP/smoke.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            desktop/dist/Wavelength-*.AppImage
+            desktop/dist/wavelength-*.pkg.tar.xz
+
+  publish:
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
       - name: Version
         id: v
-        run: |
-          $v = (Get-Content app/package.json | ConvertFrom-Json).version
-          "version=$v" >> $env:GITHUB_OUTPUT
+        run: echo "version=$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
 
       - name: Publish
         uses: softprops/action-gh-release@v2
@@ -75,12 +136,15 @@ jobs:
           tag_name: pc-v${{ steps.v.outputs.version }}-${{ github.run_number }}
           name: PC app ${{ steps.v.outputs.version }} (build ${{ github.run_number }})
           body: |
-            **Wavelength for Windows.** Runs entirely on your PC, with no server or sign-in.
+            **Wavelength for Windows and Linux.** Runs entirely on your computer, with no server or sign-in.
 
+            **Windows**
             - **Wavelength-Setup-${{ steps.v.outputs.version }}.exe**: installs it, with a Start menu and desktop shortcut.
             - **Wavelength-Portable-${{ steps.v.outputs.version }}.exe**: runs without installing.
 
             Windows may say "Windows protected your PC" because the app isn't code-signed: click **More info → Run anyway**.
-          files: |
-            desktop/dist/Wavelength-Setup-*.exe
-            desktop/dist/Wavelength-Portable-*.exe
+
+            **Arch Linux**
+            - **wavelength-${{ steps.v.outputs.version }}-x86_64.pkg.tar.xz**: install with `sudo pacman -U wavelength-${{ steps.v.outputs.version }}-x86_64.pkg.tar.xz`, then open Wavelength from your app menu (or run `wavelength`).
+            - **Wavelength-${{ steps.v.outputs.version }}-x86_64.AppImage**: runs without installing (`chmod +x` it first). Needs `fuse2` (`sudo pacman -S fuse2`). Also works on other Linux distros.
+          files: out/*

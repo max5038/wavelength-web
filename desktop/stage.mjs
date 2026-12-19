@@ -15,6 +15,6 @@ fs.copyFileSync(path.join(here, 'build', 'icon.png'), path.join(app, 'icon.png')
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 fs.writeFileSync(path.join(app, 'package.json'), JSON.stringify({
   name: pkg.name, productName: 'Wavelength', version: pkg.version, description: 'Wavelength music and podcasts',
-  author: 'Wavelength', main: 'main.js', type: 'module', dependencies: pkg.dependencies,
+  author: { name: 'Wavelength', email: 'wavelength@users.noreply.github.com' }, homepage: 'https://github.com/max5038/wavelength-web', main: 'main.js', type: 'module', dependencies: pkg.dependencies,
 }, null, 2));
 console.log(`staged Wavelength ${pkg.version} in ${app}`);

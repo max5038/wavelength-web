@@ -1,5 +1,6 @@
-// Wavelength for Windows: runs the Wavelength server inside the app (local mode: no sign-in, only reachable
-// from this PC) and shows it in its own window. Your library is kept in %APPDATA%\Wavelength\data.
+// Wavelength for Windows and Linux: runs the Wavelength server inside the app (local mode: no sign-in, only reachable
+// from this computer) and shows it in its own window. Your library is kept in %APPDATA%\Wavelength\data on
+// Windows and ~/.config/Wavelength/data on Linux.
 import { app, BrowserWindow, shell } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,7 +12,8 @@ if (!app.requestSingleInstanceLock()) {
   app.quit(); // already open: the running copy comes to the front (second-instance below)
 } else {
   app.setAppUserModelId('com.wavelength.desktop');
-  const ytdlp = path.join(process.resourcesPath || '', 'yt-dlp.exe');
+  if (process.platform === 'linux') app.setName('Wavelength'); // window class / MPRIS name
+  const ytdlp = path.join(process.resourcesPath || '', process.platform === 'win32' ? 'yt-dlp.exe' : 'yt-dlp');
   Object.assign(process.env, {
     WL_LOCAL: '1',
     PORT: '0', // any free port

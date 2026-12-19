@@ -4,7 +4,7 @@
   "description": "Wavelength as a Windows app: the whole server runs inside the app, only for this PC. No sign-in, no separate server.",
   "scripts": {
     "stage": "node stage.mjs",
-    "dist": "electron-builder --win --publish never"
+    "dist": "electron-builder --publish never"
   },
   "devDependencies": {
     "electron": "^45.7.0",
@@ -13,15 +13,70 @@
   "build": {
     "appId": "com.wavelength.desktop",
     "productName": "Wavelength",
-    "directories": { "app": "app", "output": "dist", "buildResources": "build" },
-    "extraResources": [{ "from": "extra/yt-dlp.exe", "to": "yt-dlp.exe" }],
-    "win": { "target": ["nsis", "portable"], "icon": "build/icon.png" },
+    "directories": {
+      "app": "app",
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.png",
+      "extraResources": [
+        {
+          "from": "extra/yt-dlp.exe",
+          "to": "yt-dlp.exe"
+        }
+      ]
+    },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
       "artifactName": "Wavelength-Setup-${version}.exe",
       "deleteAppDataOnUninstall": false
     },
-    "portable": { "artifactName": "Wavelength-Portable-${version}.exe" }
+    "portable": {
+      "artifactName": "Wavelength-Portable-${version}.exe"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "pacman"
+      ],
+      "icon": "build/icon.png",
+      "category": "AudioVideo;Audio;Player",
+      "executableName": "wavelength",
+      "maintainer": "Wavelength <wavelength@users.noreply.github.com>",
+      "synopsis": "Music and podcasts, running entirely on this computer",
+      "desktop": {
+        "entry": {
+          "StartupWMClass": "Wavelength",
+          "Keywords": "music;podcasts;lyrics;"
+        }
+      },
+      "extraResources": [
+        {
+          "from": "extra/yt-dlp",
+          "to": "yt-dlp"
+        }
+      ]
+    },
+    "appImage": {
+      "artifactName": "Wavelength-${version}-x86_64.AppImage"
+    },
+    "pacman": {
+      "artifactName": "wavelength-${version}-x86_64.pkg.tar.xz",
+      "depends": [
+        "gtk3",
+        "nss",
+        "alsa-lib",
+        "libxss",
+        "libxtst",
+        "xdg-utils"
+      ]
+    },
+    "publish": []
   }
 }
